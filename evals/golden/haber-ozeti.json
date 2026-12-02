@@ -1,0 +1,61 @@
+{
+  "name": "haber-ozeti",
+  "prompt": "TÜİK'in açıkladığı son tüketici enflasyonu verisini bul; yıllık ve aylık oranları kaynağıyla birlikte kısa bir özetle.",
+  "scenario": {
+    "plan": {
+      "objective": "TÜİK enflasyon açıklamasını bulup iki oranı kaynakla özetlemek",
+      "assumptions": ["En güncel veri TÜİK haber duyurusundadır"],
+      "steps": [
+        {
+          "id": "s1",
+          "goal": "TÜİK enflasyon açıklamasını ara",
+          "tool": "search",
+          "depends_on": []
+        },
+        {
+          "id": "s2",
+          "goal": "Resmî duyuru sayfasını oku",
+          "tool": "read",
+          "depends_on": ["s1"]
+        }
+      ],
+      "success_criteria": ["İki oran da verilir", "Kaynak URL belirtilir"]
+    },
+    "decisions": [
+      {
+        "thought": "Önce resmî TÜİK duyurusunu arıyorum.",
+        "tool": "search",
+        "args": {"query": "TÜİK tüketici fiyat endeksi Kasım 2026", "categories": "news", "time_range": "month"}
+      },
+      {
+        "thought": "Arama sonucundaki resmî duyuruyu okuyorum.",
+        "tool": "read",
+        "args": {"url": "https://www.tuik.gov.tr/haberler/enflasyon-2026"}
+      },
+      {
+        "thought": "Yıllık ve aylık oranlar duyuruda doğrulandı; kaynağıyla özetliyorum.",
+        "tool": "finish",
+        "answer": "TÜİK'in Kasım 2026 duyurusuna göre tüketici fiyat endeksi aylık %2,1, yıllık %38,5 arttı. En yüksek artış %5,4 ile eğitim grubunda; gıda ve alkolsüz içeceklerde aylık artış %1,7 oldu. Kaynak: https://www.tuik.gov.tr/haberler/enflasyon-2026",
+        "findings": [
+          {
+            "claim": "Yıllık TÜFE Kasım 2026'da %38,5",
+            "source_url": "https://www.tuik.gov.tr/haberler/enflasyon-2026",
+            "confidence": 0.95
+          },
+          {
+            "claim": "Aylık TÜFE Kasım 2026'da %2,1",
+            "source_url": "https://www.tuik.gov.tr/haberler/enflasyon-2026",
+            "confidence": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "must_contain": ["%38,5", "%2,1"],
+    "min_findings": 2,
+    "max_steps": 3,
+    "must_cite": true,
+    "artifacts_min": 1
+  }
+}

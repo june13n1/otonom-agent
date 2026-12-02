@@ -1,0 +1,47 @@
+# SearXNG — OTONOM için minimal yapılandırma.
+# Programatik erişim için kritik olan iki ayar:
+#   1) search.formats içinde "json" bulunmalı (yoksa API 403 döner)
+#   2) server.limiter kapalı olmalı (veya ajan IP'si pass_ip listesine eklenmeli)
+#
+# Not: `general.contact_url` tanımlanmazsa wikipedia/wikidata/openstreetmap gibi
+# motorlar kayıt olamaz (SearXNG 2026.x). Bu yüzden aşağıda verilmiştir.
+use_default_settings: true
+
+general:
+  instance_name: "OTONOM SearXNG"
+  contact_url: "https://example.invalid/contact"
+  debug: false
+  enable_metrics: false
+
+server:
+  secret_key: "degistir-uzun-rastgele-bir-anahtar"
+  limiter: false
+  image_proxy: false
+  http_protocol_version: "1.1"
+  method: "GET"
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  default_lang: "tr"
+  max_page: 0
+  formats:
+    - html
+    - json
+
+ui:
+  static_use_hash: true
+  default_locale: "tr"
+  query_in_title: false
+
+# Motor listesi bilinçli olarak override EDİLMEDİ: `use_default_settings: true`
+# ile tek tek `disabled: true` vermek, motorun kayıt aşamasını bozabiliyor
+# (ör. ahmia/torch "can't register engine"). Gürültülü motorları kapatmak
+# isterseniz `use_default_settings.engines.keep_only` veya
+# `use_default_settings.engines.remove` biçimini kullanın:
+#
+# use_default_settings:
+#   engines:
+#     remove:
+#       - ahmia
+#       - torch

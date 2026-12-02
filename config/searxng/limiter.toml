@@ -1,0 +1,25 @@
+# SearXNG bot koruması yapılandırması.
+# OTONOM ajanı SearXNG'yi sunucu tarafından, tek bir sabit IP'den çağırır.
+# Limiter `settings.yml` içinde kapalı tutulur (server.limiter: false);
+# bu dosya yalnızca limiter açılırsa uygulanacak makul varsayılanları taşır.
+#
+# Limiter'ı üretimde açacaksanız:
+#   1) settings.yml → server.limiter: true
+#   2) ajanı çalıştıran IP'yi [botdetection.ip_lists] pass_ip listesine ekleyin
+#      (Docker ağında genellikle 172.16.0.0/12 aralığından bir adres).
+#
+# Ayrıntı: https://docs.searxng.org/admin/searx.limiter.html
+
+[botdetection]
+
+# proxy arkasındaysanız X-Forwarded-For'u yalnızca bu ağdan kabul edin
+ipv4_prefix = 24
+ipv6_prefix = 56
+
+[botdetection.ip_limit]
+link_token = false
+filter_link_local = false
+
+[botdetection.ip_lists]
+pass_ip = []
+block_ip = []

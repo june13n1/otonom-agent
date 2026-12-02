@@ -1,0 +1,151 @@
+name: otonom
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ---------------------------------------------------------------- arama
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: otonom-searxng
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/searxng:/etc/searxng:rw
+    environment:
+      SEARXNG_BASE_URL: http://localhost:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?SEARXNG_SECRET tanimlayin}
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, DAC_OVERRIDE]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------- kazıma
+  crawl4ai:
+    image: unclecode/crawl4ai:0.9.6
+    container_name: otonom-crawl4ai
+    restart: unless-stopped
+    ports:
+      - "11235:11235"
+    environment:
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_API_TOKEN:?CRAWL4AI_API_TOKEN tanimlayin}
+      # Job kuyruğu için redis kullanmak isterseniz:
+      # REDIS_URL: redis://redis:6379/0
+    shm_size: "1g"
+    volumes:
+      - ./data/crawl4ai:/app/data
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:11235/health')\" || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------- tarayıcı
+  camoufox:
+    build:
+      context: ./services/camoufox
+    container_name: otonom-camoufox
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    environment:
+      PORT: "8088"
+      CAMOUFOX_HEADLESS: "1"
+      CAMOUFOX_MAX_CONCURRENCY: "2"
+    shm_size: "1g"
+    mem_limit: 3g
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8088/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  # ---------------------------------------------------------------- orkestratör
+  orchestrator:
+    build:
+      context: ./orchestrator
+    container_name: otonom-orchestrator
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8077:8077"
+    env_file:
+      - .env
+    environment:
+      OTONOM_DATA_DIR: /app/data
+      OTONOM_SEARXNG_URL: http://searxng:8080
+      OTONOM_CRAWL4AI_URL: http://crawl4ai:11235
+      OTONOM_BROWSE_URL: http://camoufox:8088
+      OTONOM_LLM_BASE_URL: ${OTONOM_LLM_BASE_URL:-http://host.docker.internal:8000/v1}
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      searxng:
+        condition: service_healthy
+      crawl4ai:
+        condition: service_started
+      camoufox:
+        condition: service_started
+    logging: *default-logging
+
+  # ---------------------------------------------------------------- opsiyonel model
+  # `docker compose --profile gpu up -d` ile etkinleşir. GPU passthrough gerekir.
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: otonom-vllm
+    profiles: ["gpu"]
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    command: >
+      --model Qwen/Qwen3-32B-AWQ
+      --quantization awq
+      --max-model-len 32768
+      --gpu-memory-utilization 0.90
+      --served-model-name qwen3-32b-instruct
+      --enable-auto-tool-choice
+      --tool-call-parser hermes
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    ipc: host
+    shm_size: "8g"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    logging: *default-logging
+
+  # CPU/Apple Silicon veya GPU'suz hızlı başlangıç: `--profile cpu`
+  ollama:
+    image: ollama/ollama:latest
+    container_name: otonom-ollama
+    profiles: ["cpu"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    logging: *default-logging
+
+volumes:
+  hf_cache:
+  ollama:

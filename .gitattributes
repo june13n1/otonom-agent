@@ -1,0 +1,15 @@
+# Satır sonu normalizasyonu: depoda LF, çalışma kopyasında platforma göre.
+* text=auto eol=lf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.whl binary
+
+# Windows betikleri CRLF kalsın
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

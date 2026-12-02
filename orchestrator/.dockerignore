@@ -1,0 +1,41 @@
+# Docker derleme bağlamı: orchestrator/
+#
+# NOT: `tests/` bilinçli olarak hariç tutulmaz — Dockerfile `COPY tests ./tests`
+# ile testleri imaja kopyalar; hariç tutulursa derleme kırılır.
+# `*.md` yalnızca kök düzeyde eşleşir; `otonom/prompts/*.md` çalışma zamanı
+# istemleri olduğu için imaja girmelidir.
+
+# Sanal ortamlar ve Python artıkları
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+pytest-cache-files-*/
+
+# Veri, doküman ve diyagramlar (imaja girmez)
+data/
+docs/
+diagrams/
+*.md
+
+# Sürüm kontrolü ve CI
+.git/
+.gitignore
+.github/
+
+# pip geçici dizinleri
+.piptmp/
+tmppip/
+**/.piptmp/
+**/tmppip/
+wheels/
+
+# Yerel yapılandırma ve günlükler
+.env
+*.log
+**/*.sqlite3

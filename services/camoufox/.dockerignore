@@ -1,0 +1,40 @@
+# Docker derleme bağlamı: services/camoufox/
+#
+# NOT: `*.md` yalnızca kök düzeyde eşleşir (bu bağlamda README.md);
+# çalışma zamanı için gereken dosyalar .py ve requirements.txt'tir.
+
+# Sanal ortamlar ve Python artıkları
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+tests/
+pytest-cache-files-*/
+
+# Veri, doküman ve diyagramlar (imaja girmez)
+data/
+docs/
+diagrams/
+*.md
+
+# Sürüm kontrolü ve CI
+.git/
+.gitignore
+.github/
+
+# pip geçici dizinleri
+.piptmp/
+tmppip/
+**/.piptmp/
+**/tmppip/
+wheels/
+
+# Yerel yapılandırma ve günlükler
+.env
+*.log
+**/*.sqlite3

@@ -1,0 +1,47 @@
+# Docker derleme bağlamı için ortak dışlama listesi.
+#
+# NOT: Bu dosya yalnızca **depo kökünden** yapılan derlemelerde (context: .)
+# etkilidir. Compose'daki gerçek derlemeler ./orchestrator ve
+# ./services/camoufox bağlamlarını kullanır; onlar kendi .dockerignore
+# dosyalarını okur.
+#
+# `*.md` bilinçli olarak yalnızca kök düzeyde eşleşir: orkestratörün çalışma
+# zamanı istemleri `orchestrator/otonom/prompts/*.md` imaja girmelidir.
+# `tests/` yalnızca kök düzeyde dışlanır; `orchestrator/tests` bağlamda kalır
+# çünkü orchestrator/Dockerfile `COPY tests` kullanır.
+
+# Sanal ortamlar ve Python artıkları
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+tests/
+pytest-cache-files-*/
+
+# Veri, doküman ve diyagramlar (imaja girmez)
+data/
+docs/
+diagrams/
+*.md
+
+# Sürüm kontrolü ve CI
+.git/
+.gitignore
+.github/
+
+# pip geçici dizinleri
+.piptmp/
+tmppip/
+**/.piptmp/
+**/tmppip/
+wheels/
+
+# Yerel yapılandırma ve günlükler
+.env
+*.log
+**/*.sqlite3

@@ -1,0 +1,56 @@
+{
+  "name": "alan-cikarma",
+  "prompt": "Enerji Bakanlığı 2026 elektrik üretim istatistiklerinden toplam üretimi, yenilenebilir payını ve doğal gaz payını alan olarak çıkar; sonucu kaynağıyla özetle.",
+  "scenario": {
+    "plan": {
+      "objective": "2026 elektrik üretim istatistiklerinden üç alanı çıkarıp özetlemek",
+      "assumptions": ["İstatistik tablosu resmî Bakanlık sayfasındadır"],
+      "steps": [
+        {
+          "id": "s1",
+          "goal": "Enerji Bakanlığı elektrik istatistikleri sayfasını oku",
+          "tool": "read",
+          "depends_on": []
+        },
+        {
+          "id": "s2",
+          "goal": "Toplam üretim ve pay alanlarını tablodan çıkar",
+          "tool": "extract",
+          "depends_on": ["s1"]
+        }
+      ],
+      "success_criteria": ["Üç alan da doldurulur", "Kaynak URL belirtilir"]
+    },
+    "decisions": [
+      {
+        "thought": "Önce resmî istatistik sayfasını okumalıyım.",
+        "tool": "read",
+        "args": {"url": "https://www.enerji.gov.tr/istatistikler/elektrik-2026"}
+      },
+      {
+        "thought": "Tablodan toplam üretim, yenilenebilir payı ve doğal gaz payı alanlarını çıkarıyorum.",
+        "tool": "extract",
+        "args": {
+          "source": "https://www.enerji.gov.tr/istatistikler/elektrik-2026",
+          "fields": [
+            {"name": "toplam_uretim_gwh", "description": "Toplam elektrik üretimi (GWh)"},
+            {"name": "yenilenebilir_pay", "description": "Yenilenebilir kaynakların payı"},
+            {"name": "dogal_gaz_pay", "description": "Doğal gazın payı"}
+          ]
+        }
+      },
+      {
+        "thought": "Üç alan da tablodan çıkarıldı; kaynağıyla birlikte özetliyorum.",
+        "tool": "finish",
+        "answer": "Enerji ve Tabii Kaynaklar Bakanlığı'nın 2026 elektrik üretim istatistiklerine göre toplam üretim 312.480 GWh; yenilenebilir kaynakların payı %46, doğal gazın payı %24'tür. Resmî tablo için kaynak: https://www.enerji.gov.tr/istatistikler/elektrik-2026"
+      }
+    ]
+  },
+  "expect": {
+    "must_contain": ["312.480", "%46", "%24"],
+    "min_findings": 3,
+    "max_steps": 3,
+    "must_cite": true,
+    "artifacts_min": 1
+  }
+}

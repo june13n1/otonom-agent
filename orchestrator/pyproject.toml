@@ -1,0 +1,41 @@
+[project]
+name = "otonom-agent"
+version = "0.1.0"
+description = "Yerel LLM orkestratörlü, internet üzerinden görev yürüten otonom ajan çekirdeği"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "openai>=1.40",
+    "httpx>=0.27",
+    "tenacity>=8.5",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+# Tarayıcı/kazıma işlerini servis yerine süreç içinde çalıştırmak için
+local-tools = ["crawl4ai>=0.7", "camoufox>=0.4"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6"]
+
+[project.scripts]
+otonom = "otonom.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["otonom"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]

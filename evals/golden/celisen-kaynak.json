@@ -1,0 +1,61 @@
+{
+  "name": "celisen-kaynak",
+  "prompt": "2026 asgari ücret zammı konusunda çelişen iki kaynağı oku; çelişkiyi not ederek kaynaklarıyla birlikte özetle.",
+  "scenario": {
+    "plan": {
+      "objective": "2026 asgari ücret zammı hakkında çelişen iki kaynağı karşılaştırmak",
+      "assumptions": ["İki kaynak da aynı konuda farklı oran veriyor"],
+      "steps": [
+        {
+          "id": "s1",
+          "goal": "Bakanlık açıklamasını oku (%30 iddiası)",
+          "tool": "read",
+          "depends_on": []
+        },
+        {
+          "id": "s2",
+          "goal": "Haber kaynağını oku (%25 iddiası) ve çelişkiyi belirle",
+          "tool": "read",
+          "depends_on": ["s1"]
+        }
+      ],
+      "success_criteria": ["İki kaynak da okunur", "Çelişki açıkça not edilir"]
+    },
+    "decisions": [
+      {
+        "thought": "Önce Çalışma ve Sosyal Güvenlik Bakanlığı'nın duyurusunu okuyorum.",
+        "tool": "read",
+        "args": {"url": "https://www.csgb.gov.tr/haberler/asgari-ucret-2026"}
+      },
+      {
+        "thought": "Şimdi haber kaynağını okuyup oranların çelişip çelişmediğini kontrol ediyorum.",
+        "tool": "read",
+        "args": {"url": "https://www.haberturk.com/ekonomi/asgari-ucret-2026"}
+      },
+      {
+        "thought": "İki kaynak farklı zam oranı veriyor; çelişkiyi not ederek resmî kaynağı öne çıkarıyorum.",
+        "tool": "finish",
+        "answer": "İki kaynak 2026 asgari ücret zammı konusunda çelişiyor. Çalışma ve Sosyal Güvenlik Bakanlığı'nın duyurusuna göre zam oranı %30, net asgari ücret 28.500 TL'dir (https://www.csgb.gov.tr/haberler/asgari-ucret-2026). Bir haber kaynağı ise hükümete yakın kaynaklara dayanarak zammın %25, net asgari ücretin 26.800 TL olacağını öne sürüyor (https://www.haberturk.com/ekonomi/asgari-ucret-2026). Bu nedenle kesin oran için resmî açıklama esas alınmalı; iki kaynak arasındaki çelişki not edilmelidir.",
+        "findings": [
+          {
+            "claim": "Bakanlık duyurusuna göre 2026 asgari ücret zammı %30 ve net asgari ücret 28.500 TL",
+            "source_url": "https://www.csgb.gov.tr/haberler/asgari-ucret-2026",
+            "confidence": 0.9
+          },
+          {
+            "claim": "Haber kaynağına göre 2026 asgari ücret zammı %25 ve net asgari ücret 26.800 TL olabilir",
+            "source_url": "https://www.haberturk.com/ekonomi/asgari-ucret-2026",
+            "confidence": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "must_contain": ["çeliş", "%30", "%25", "https://www.csgb.gov.tr", "https://www.haberturk.com"],
+    "min_findings": 2,
+    "max_steps": 3,
+    "must_cite": true,
+    "artifacts_min": 2
+  }
+}

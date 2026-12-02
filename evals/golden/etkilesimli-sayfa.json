@@ -1,0 +1,68 @@
+{
+  "name": "etkilesimli-sayfa",
+  "prompt": "İstanbul için güncel hava durumunu öğren. Sayfa JavaScript ile yükleniyorsa tarayıcı aracını kullan; sıcaklık, durum ve şehir bilgisini alan olarak çıkar.",
+  "scenario": {
+    "plan": {
+      "objective": "JS ile yüklenen hava durumu sayfasından üç alanı çıkarmak",
+      "assumptions": ["Sayfa içeriği tarayıcı olmadan görünmez"],
+      "steps": [
+        {
+          "id": "s1",
+          "goal": "Hava durumu sayfasını tarayıcıda aç",
+          "tool": "browse",
+          "depends_on": []
+        },
+        {
+          "id": "s2",
+          "goal": "Sıcaklık, durum ve şehir alanlarını çıkar",
+          "tool": "extract",
+          "depends_on": ["s1"]
+        }
+      ],
+      "success_criteria": ["Üç alan da doldurulur", "Kaynak URL verilir"]
+    },
+    "decisions": [
+      {
+        "thought": "Sayfa JS ile render ediliyor; 'read' yerine tarayıcıyı kullanıyorum.",
+        "tool": "browse",
+        "args": {"url": "https://www.mgm.gov.tr/tahmin/istanbul", "wait_until": "networkidle"}
+      },
+      {
+        "thought": "Artefakt hazır; sıcaklık, durum ve şehir alanlarını çıkarıyorum.",
+        "tool": "extract",
+        "args": {
+          "source": "https://www.mgm.gov.tr/tahmin/istanbul",
+          "fields": [
+            {"name": "sicaklik", "description": "Sıcaklık (°C)"},
+            {"name": "durum", "description": "Hava durumu açıklaması"},
+            {"name": "sehir", "description": "Şehir"}
+          ]
+        }
+      },
+      {
+        "thought": "Üç alan da çıkarıldı; kaynağıyla özetliyorum.",
+        "tool": "finish",
+        "answer": "İstanbul için güncel hava durumu: 14°C ve parçalı bulutlu. Önümüzdeki iki gün yağış beklenmiyor, sıcaklığın 12-16°C aralığında kalması öngörülüyor. Kaynak: https://www.mgm.gov.tr/tahmin/istanbul",
+        "findings": [
+          {
+            "claim": "İstanbul sıcaklık 14°C",
+            "source_url": "https://www.mgm.gov.tr/tahmin/istanbul",
+            "confidence": 0.9
+          },
+          {
+            "claim": "Hava durumu parçalı bulutlu",
+            "source_url": "https://www.mgm.gov.tr/tahmin/istanbul",
+            "confidence": 0.9
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "must_contain": ["14°C", "parçalı bulutlu"],
+    "min_findings": 2,
+    "max_steps": 3,
+    "must_cite": true,
+    "artifacts_min": 1
+  }
+}

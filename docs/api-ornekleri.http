@@ -1,0 +1,94 @@
+# OTONOM API — VS Code REST Client örnekleri
+#
+# Kullanım: VS Code'da "REST Client" (humao.rest-client) eklentisiyle açın,
+# isteğin üstündeki "Send Request" bağlantısına tıklayın. `{{değişken}}`
+# yer tutucularını aşağıdaki blokta doldurun.
+#
+# Varsayılanlar `docker compose up -d` sonrası içindir: API yalnız
+# 127.0.0.1:8077'de dinler. `OTONOM_API_KEY` doluysa `X-API-Key` başlığını
+# açın (başındaki # işaretini kaldırın).
+
+@host = http://127.0.0.1:8077
+@apiKey = degistir-bu-anahtar
+@taskId = task_buraya_gorev_kimligi
+@artifactId = art_buraya_artefakt_kimligi
+
+### 1) Sağlık — model, araçlar, bütçe
+GET {{host}}/health
+Accept: application/json
+# X-API-Key: {{apiKey}}
+
+### 2) Kayıtlı araçlar — modelin gördüğü JSON şemaları
+GET {{host}}/tools
+Accept: application/json
+# X-API-Key: {{apiKey}}
+
+### 3) Görev oluştur (asenkron) — hemen task_id döner
+# Yanıt: {"task_id": "task_...", "status": "queued", "answer": null, "error": null}
+POST {{host}}/tasks
+Content-Type: application/json
+# X-API-Key: {{apiKey}}
+
+{
+  "prompt": "Crawl4AI 0.9 sürümündeki yenilikleri üç bağımsız kaynaktan özetle ve kaynak göster.",
+  "wait": false
+}
+
+### 4) Görev oluştur (senkron) — yanıt görev bitene kadar bekler
+# Uzun görevlerde HTTP istemcisinin zaman aşımını artırın (ör. 300 s).
+POST {{host}}/tasks
+Content-Type: application/json
+# X-API-Key: {{apiKey}}
+
+{
+  "prompt": "2026 asgari ücret zammını üç bağımsız kaynaktan doğrula ve tablo hâlinde özetle.",
+  "wait": true
+}
+
+### 5) Görev durumu — plan, gözlemler, bulgular, kullanım
+GET {{host}}/tasks/{{taskId}}
+Accept: application/json
+# X-API-Key: {{apiKey}}
+
+### 6) SSE canlı akış — decision / observation / answer olayları
+# Bağlantı açık kalır (15 sn'de bir keep-alive yorumu). REST Client'ta
+# "Cancel Request" ile kapatın.
+GET {{host}}/tasks/{{taskId}}/events
+Accept: text/event-stream
+# X-API-Key: {{apiKey}}
+
+### 7) İptal — kısmi yanıt kaydedilir
+POST {{host}}/tasks/{{taskId}}/cancel
+# X-API-Key: {{apiKey}}
+
+### 8) Artefakt metni — SHA-256'lı ham çıktı
+# max_chars ile dönen metin sınırlandırılır (varsayılan 20000).
+GET {{host}}/artifacts/{{artifactId}}?max_chars=4000
+Accept: application/json
+# X-API-Key: {{apiKey}}
+
+### 9) İnsan onayı — `WAITING_HUMAN`
+# `OTONOM_APPROVAL_TOOLS` veya `OTONOM_APPROVAL_DOMAINS` eşleştiğinde araç
+# çağrılmadan önce görev askıya alınır ve SSE'de `human_required` olayı yayınlanır.
+# Onay, askıya alınmış araç çağrısını planlayıcıyı atlayarak çalıştırır; red
+# (`approved: false`) araç çağrısını atlar ve planlayıcıya "kullanıcı bu eylemi
+# reddetti" gözlemi döner.
+# 202 Accepted → {"task_id": "task_...", "status": "queued"}
+# 404 → görev yok · 409 → görev `waiting_human` değil
+POST {{host}}/tasks/{{taskId}}/approve
+Content-Type: application/json
+# X-API-Key: {{apiKey}}
+
+{
+  "approved": true,
+  "note": "İnsan tarafından onaylandı."
+}
+
+### 10) Askıdaki eylemi gör — görev yanıtındaki `pending_action`
+# GET /tasks/{id} yanıtında `pending_action` üst düzey alandır (yoksa null):
+# {"tool": "...", "args": {...}, "reason": "..."}
+# Askıya alma, `approval_tools` veya `approval_domains` eşleştiğinde araç
+# çağrılmadan önce olur; SSE'de `human_required` olayı yayınlanır.
+GET {{host}}/tasks/{{taskId}}
+Accept: application/json
+# X-API-Key: {{apiKey}}

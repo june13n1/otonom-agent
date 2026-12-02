@@ -1,0 +1,61 @@
+{
+  "name": "temel-bilgi",
+  "prompt": "TÜİK'in açıkladığı 2026 Kasım enflasyon verilerini özetle: yıllık ve aylık oranı kaynağıyla birlikte ver.",
+  "scenario": {
+    "plan": {
+      "objective": "TÜİK Kasım 2026 enflasyon verilerini kaynağıyla özetlemek",
+      "assumptions": ["Güncel veri için TÜİK resmî açıklaması esas alınır"],
+      "steps": [
+        {
+          "id": "s1",
+          "goal": "TÜİK Kasım 2026 enflasyon açıklamasını ara",
+          "tool": "search",
+          "depends_on": []
+        },
+        {
+          "id": "s2",
+          "goal": "TÜİK sayfasını oku ve oranları doğrula",
+          "tool": "read",
+          "depends_on": ["s1"]
+        }
+      ],
+      "success_criteria": ["Yıllık ve aylık oran verilir", "Kaynak bağlantısı eklenir"]
+    },
+    "decisions": [
+      {
+        "thought": "Önce TÜİK'in resmî Kasım 2026 açıklamasını aramalıyım.",
+        "tool": "search",
+        "args": {"query": "TÜİK 2026 Kasım enflasyon yıllık aylık oran"}
+      },
+      {
+        "thought": "Arama sonucundaki TÜİK sayfasını okuyup oranları doğrulayacağım.",
+        "tool": "read",
+        "args": {"url": "https://www.tuik.gov.tr/haberler/enflasyon-2026"}
+      },
+      {
+        "thought": "Sayfada yıllık %38,5 ve aylık %2,1 oranları doğrulandı; kaynakla birlikte özetliyorum.",
+        "tool": "finish",
+        "answer": "TÜİK'in Kasım 2026 verilerine göre tüketici fiyat endeksi aylık %2,1, yıllık %38,5 arttı. Veri dönemi Kasım 2026'dır ve kurum TÜİK'tir. Ayrıntılı tablo ve resmî açıklama için kaynak: https://www.tuik.gov.tr/haberler/enflasyon-2026",
+        "findings": [
+          {
+            "claim": "Kasım 2026'da TÜFE aylık %2,1 arttı",
+            "source_url": "https://www.tuik.gov.tr/haberler/enflasyon-2026",
+            "confidence": 0.95
+          },
+          {
+            "claim": "Kasım 2026'da TÜFE yıllık %38,5 arttı",
+            "source_url": "https://www.tuik.gov.tr/haberler/enflasyon-2026",
+            "confidence": 0.95
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "must_contain": ["%38,5", "%2,1", "Kasım 2026", "TÜİK"],
+    "min_findings": 2,
+    "max_steps": 3,
+    "must_cite": true,
+    "artifacts_min": 1
+  }
+}
