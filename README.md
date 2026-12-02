@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/OWNER/otonom-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OWNER/otonom-agent/actions/workflows/ci.yml)
 
-<sub>Depo sahibi/adı netleşince `OWNER` yerine gerçek slug yazılmalı.</sub>
+<sub>Depo sahibi/adı netleşince `SalihBademli` yerine gerçek slug yazılmalı.</sub>
 
 Kullanıcıdan doğal dilde görev alır; **yerel** bir dil modeliyle planlar, **SearXNG** ile arar,
 **Crawl4AI** ile okur, **Camoufox** ile etkileşime girer ve kaynak gösteren bir yanıt üretir.
